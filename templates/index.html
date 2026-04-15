@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGNITE | Roll And Roll Performance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div id="loading" class="loading-overlay">
+        <div class="spinner"></div>
+        <p
+            style="margin-top: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.8rem; color: #888;">
+            Sincronizando con Meta Ads Engine...</p>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="container">
+            <h4 class="accent-text">Performance Dashboard</h4>
+            <h1>Roll And Roll</h1>
+            <p>Monitoreo estratégico de inversión y conversión. Impulsado por el motor de datos de <strong>IGNITE
+                    Agency</strong>.</p>
+
+            <div class="date-controls">
+                <select id="datePreset">
+                    <option value="today">Hoy</option>
+                    <option value="yesterday">Ayer</option>
+                    <option value="last_7d">Últimos 7 días</option>
+                    <option value="last_30d">Últimos 30 días</option>
+                    <option value="this_month" selected>Este mes</option>
+                    <option value="last_month">Mes pasado</option>
+                </select>
+                <button id="refreshBtn" class="primary">Sincronizar Datos Real-Time</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Error State -->
+        <div id="errorBox" class="error-container hidden"
+            style="background: rgba(255, 82, 82, 0.1); border: 1px solid var(--error); padding: 1.5rem; border-radius: 12px; margin-top: 2rem; color: var(--error);">
+            <strong>ERROR DE CONEXIÓN:</strong> <span id="errorMsg">No se pudieron recuperar los datos.</span>
+        </div>
+
+        <div id="dashboardContent">
+
+            <!-- AUDIENCE SECTION (Manual Data) -->
+            <section id="audienceSection">
+                <h4 class="accent-text">Crecimiento de Marca</h4>
+                <h2>Generación de Audiencia</h2>
+
+                <div class="metrics-grid">
+                    <div class="card premium">
+                        <div class="card-label">Seguidores Ganados</div>
+                        <div class="card-value" id="audFollowers">-</div>
+                        <div class="card-subtext" style="color: var(--text-muted)">Datos manuales validados</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Inversión Total</div>
+                        <div class="card-value" id="audSpend">S/ -</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Costo por Seguidor</div>
+                        <div class="card-value" id="audCPA">S/ -</div>
+                    </div>
+                </div>
+
+                <div class="commentary" id="audCommentary">
+                    <strong>LECTURA ESTRATÉGICA IGNITE:</strong>
+                    <span id="audText">Cargando análisis...</span>
+                </div>
+            </section>
+
+            <!-- MESSAGING SECTION (API Data) -->
+            <section id="messagingSection">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+                    <div>
+                        <h4 class="accent-text">Performance de Ventas</h4>
+                        <h2>Campaña de Mensajes</h2>
+                    </div>
+                    <div style="text-align: right;">
+                        <span id="msgStatus"
+                            style="font-size: 0.8rem; background: rgba(0,230,118,0.1); color: var(--success); padding: 0.4rem 1rem; border-radius: 20px; font-weight: 700;">CONECTADO
+                            AL API</span>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="card premium">
+                        <div class="card-label">Mensajes Totales</div>
+                        <div class="card-value" id="msgTotal">-</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Inversión Real</div>
+                        <div class="card-value" id="msgSpend">S/ -</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Costo por Mensaje</div>
+                        <div class="card-value" id="msgCPA">S/ -</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">Promedio Diario</div>
+                        <div class="card-value" id="msgDailyAvg">-</div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h4>Inversión por día (S/)</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="chartSpend"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Mensajes por día</h4>
+                        <div class="chart-wrapper">
+                            <canvas id="chartResults"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="commentary" id="msgCommentary">
+                    <strong>LECTURA ESTRATÉGICA IGNITE:</strong>
+                    <span id="msgText">Cargando análisis...</span>
+                </div>
+            </section>
+
+            <!-- CREATIVES SECTION (AD Level Data) -->
+            <section id="creativesSection">
+                <h4 class="accent-text">Creativos Activos</h4>
+                <h2 style="margin-bottom: 3rem;">Rendimiento por Anuncio</h2>
+
+                <div class="creatives-grid" id="creativesGrid">
+                    <!-- Cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- STRATEGIC NARRATIVE SECTION -->
+            <section id="strategicSection">
+                <h4 class="accent-text">Narrativa Estratégica</h4>
+                <h2>Comparativa de mercado y enfoque estratégico</h2>
+
+                <div class="strategic-grid">
+                    <!-- BLOCK A: COMPETITION -->
+                    <div class="strategy-card">
+                        <h3>Qué hace el mercado<br><span style="color: var(--text-muted); font-size: 0.9rem;">(Referencia: Grido)</span></h3>
+                        <ul class="exec-list">
+                            <li>Venden momentos, no solo producto</li>
+                            <li>Alto volumen y constancia</li>
+                            <li>Contenido basado en: novedad, consumo social, estacionalidad y activaciones</li>
+                            <li>Lenguaje simple, directo y masivo</li>
+                        </ul>
+                        <a href="https://www.instagram.com/gridoperu/" target="_blank" class="instagram-link">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                            Ver Referencia en Instagram
+                        </a>
+                    </div>
+
+                    <!-- BLOCK B: OUR ADAPTATION -->
+                    <div class="strategy-card">
+                        <h3>Cómo lo estamos adaptando<br><span style="color: var(--text-muted); font-size: 0.9rem;">(Roll And Roll)</span></h3>
+                        <ul class="exec-list">
+                            <li>Convertimos el waffle en un “momento personal”</li>
+                            <li>Enfoque en: antojo real, gusto merecido y recompensa personal</li>
+                            <li>Contenido pensado para conversión, no solo visibilidad</li>
+                            <li>Producción enfocada en: close-ups, textura, momento real y delivery</li>
+                        </ul>
+                    </div>
+
+                    <!-- BLOCK C: KEY ADVANTAGE -->
+                    <div class="strategy-card advantage-card">
+                        <h4 class="accent-text" style="font-size: 0.7rem; margin-bottom: 1rem;">Diferenciación IGNITE</h4>
+                        <h3>Dónde ganamos</h3>
+                        <div class="advantage-phrases">
+                            <div class="advantage-phrase">“No vendemos postres. Vendemos el gusto que te ganaste hoy.”</div>
+                            <div class="advantage-phrase">“Menos masivo. Más personal.”</div>
+                            <div class="advantage-phrase">“Menos genérico. Más antojable.”</div>
+                            <div class="advantage-phrase">“Más pensado para convertir a pedidos.”</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FINAL INSIGHT -->
+                <div class="insight-banner">
+                    <h3>Traducción a resultados</h3>
+                    <p>“La estrategia no busca solo visibilidad. Busca generar deseo real y convertirlo en pedidos por delivery.”</p>
+                </div>
+            </section>
+
+            <!-- PROFILE OPTIMIZATION SECTION -->
+            <section id="profileOptimizationSection">
+                <h4 class="accent-text">Optimización de perfil</h4>
+                <h2>Optimización de perfil y propuesta estratégica</h2>
+
+                <div class="profile-opt-grid">
+                    <!-- BLOCK A: INSTAGRAM OPTIMIZATION -->
+                    <div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">Por qué el perfil también convierte</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">El tráfico no solo llega. También decide.</p>
+                        
+                        <div class="insta-shots-grid">
+                            <div class="img-premium-card">
+                                <img src="{{ url_for('static', filename='img/P1.jpg') }}" alt="Optimización Instagram 1">
+                            </div>
+                            <div class="img-premium-card">
+                                <img src="{{ url_for('static', filename='img/P2.jpg') }}" alt="Optimización Instagram 2">
+                            </div>
+                            <div class="img-premium-card">
+                                <img src="{{ url_for('static', filename='img/P3.jpg') }}" alt="Optimización Instagram 3">
+                            </div>
+                        </div>
+
+                        <ul class="exec-list">
+                            <li>El feed valida la decisión del cliente</li>
+                            <li>Refuerza el deseo generado por los anuncios</li>
+                            <li>Aumenta la probabilidad de pedido</li>
+                        </ul>
+                    </div>
+
+                    <!-- BLOCK B: PROPUESTA -->
+                    <div>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 2.5rem;">Propuesta aplicada a Roll And Roll</h3>
+                        
+                        <div class="proposal-hero">
+                            <img src="{{ url_for('static', filename='img/P4 - OPTIMIZADA.jpeg') }}" alt="Propuesta Roll And Roll">
+                        </div>
+
+                        <p class="opt-text">“Esta es la línea que estamos trabajando para alinear contenido, anuncios y conversión en un solo sistema.”</p>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- SCALING RESULTS SECTION -->
+            <section id="scalingSection" class="scaling-section">
+                <h4 class="accent-text">Estrategia de Crecimiento</h4>
+                <h2>Puntos clave para escalar resultados</h2>
+
+                <div class="scaling-grid">
+                    <!-- CARD 1: EXPERIENCIA DEL LOCAL -->
+                    <div class="scaling-card">
+                        <div class="scaling-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                            </svg>
+                        </div>
+                        <h3>Experiencia del local</h3>
+                        <p>Elevemos la percepción física al nivel del antojo digital.</p>
+                        <ul class="scaling-list">
+                            <li>Más visibilidad</li>
+                            <li>Mejor presentación</li>
+                            <li>Más coherencia visual</li>
+                        </ul>
+                    </div>
+
+                    <!-- CARD 2: FEEDBACK DE VENTAS -->
+                    <div class="scaling-card">
+                        <div class="scaling-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        <h3>Feedback de ventas</h3>
+                        <p>Sincronización comercial para optimizar la calidad de leads.</p>
+                        <ul class="scaling-list">
+                            <li>Calidad de leads</li>
+                            <li>Objeciones reales</li>
+                            <li>Cierres y avances</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="scaling-footer">
+                    <span>Marketing + operación = mejores resultados</span>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer style="padding: 6rem 0; text-align: center; border-top: 1px solid var(--border-color); margin-top: 6rem;">
+        <p style="text-transform: uppercase; font-weight: 800; letter-spacing: 0.2em; color: #444; font-size: 0.75rem;">
+            IGNITE Performance Engine &copy; 2026</p>
+        <p style="font-size: 0.7rem; margin-top: 0.5rem; color: #333;">Dashboard Privado de Reportabilidad Real-Time</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+
+</html>
